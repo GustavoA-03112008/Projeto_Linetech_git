@@ -826,3 +826,43 @@ BEGIN CATCH
     THROW;
 END CATCH;
 GO
+
+
+
+
+
+
+
+
+USE LinetechDB;
+GO
+
+SELECT
+    name,
+    definition
+FROM sys.check_constraints
+WHERE name = 'CK_Reservas_Status';
+
+
+
+
+
+USE LinetechDB;
+GO
+
+ALTER TABLE dbo.Reservas
+DROP CONSTRAINT CK_Reservas_Status;
+GO
+
+ALTER TABLE dbo.Reservas
+ADD CONSTRAINT CK_Reservas_Status
+CHECK (
+    [Status] IN (
+        N'Pendente',
+        N'Confirmada',
+        N'Cancelada',
+        N'Concluida',
+        N'Recusada'
+    )
+);
+GO

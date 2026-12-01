@@ -1,117 +1,140 @@
-import React from 'react';
+
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './salaLiberadaStyle.css';
 
 export default function SalaLiberada() {
   const navigate = useNavigate();
 
+  // Dados temporários para montar a tela.
+  // Depois vamos substituir pelos dados da API.
+  const [tempoRestante, setTempoRestante] = useState(98);
+
+  const duracaoTotal = 120;
+  const progresso = ((duracaoTotal - tempoRestante) / duracaoTotal) * 100;
+
+  useEffect(() => {
+    const intervalo = setInterval(() => {
+      setTempoRestante((tempo) => Math.max(0, tempo - 1));
+    }, 60000);
+
+    return () => clearInterval(intervalo);
+  }, []);
+
+  const horas = Math.floor(tempoRestante / 60);
+  const minutos = tempoRestante % 60;
+
   return (
     <div className="sala-liberada-page dashboard-container">
-
-      {/* BARRA LATERAL (SIDEBAR) */}
       <aside className="sidebar">
         <div className="sidebar-menu">
-          <div className="menu-item" onClick={() => navigate('/inicio')}>
-            <img className="menu-icon" width="22" height="22" src="https://img.icons8.com/material-outlined/24/688596/home--v2.png" alt="Início" />
-            Início
-          </div>
-          <div className="menu-item" onClick={() => navigate('/historico')}>
-            <img className="menu-icon" width="22" height="22" src="https://img.icons8.com/material-outlined/24/688596/calendar--v1.png" alt="Reservas" />
-            Reservas
-          </div>
-          <div className="menu-item active" onClick={() => navigate('/consultar')}>
-            <img className="menu-icon" width="22" height="22" src="https://img.icons8.com/material-outlined/24/1b89a8/door.png" alt="Salas" />
-            Salas
-          </div>
-          <div className="menu-item" onClick={() => navigate('/solicitacoes')}>
-            <img className="menu-icon" width="22" height="22" src="https://img.icons8.com/material-outlined/24/688596/document--v1.png" alt="Solicitações" />
-            Solicitações
-          </div>
-          <div className="menu-item" onClick={() => navigate('/perfil')}>
-            <img className="menu-icon" width="22" height="22" src="https://img.icons8.com/material-outlined/24/688596/user--v1.png" alt="Perfil" />
-            Perfil
-          </div>
+          <div className="menu-item" onClick={() => navigate('/inicio')}>Início</div>
+          <div className="menu-item" onClick={() => navigate('/historico')}>Reservas</div>
+          <div className="menu-item active" onClick={() => navigate('/consultar')}>Salas</div>
+          <div className="menu-item" onClick={() => navigate('/solicitacoes')}>Solicitações</div>
+          <div className="menu-item" onClick={() => navigate('/perfil')}>Perfil</div>
         </div>
       </aside>
 
-      {/* ÁREA PRINCIPAL */}
       <main className="main-content">
-
-        {/* BARRA SUPERIOR (TOPBAR) */}
         <header className="topbar">
           <div className="search-container">
-            <img width="20" height="20" src="https://img.icons8.com/material-outlined/24/1b89a8/search--v1.png" alt="Buscar" />
-            <input type="text" className="search-input" placeholder="Buscar salas, atividades..." />
+            <span>⌕</span>
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Buscar salas, atividades..."
+            />
           </div>
 
           <div className="topbar-actions">
-            <div className="notification-icon" onClick={() => navigate('/notificacoes')}>
-              <img width="22" height="22" style={{ cursor: 'pointer' }} src="https://img.icons8.com/material-outlined/24/1b89a8/appointment-reminders.png" alt="Notificações" />
+            <div
+              className="notification-icon"
+              onClick={() => navigate('/notificacoes')}
+            >
+              🔔
             </div>
 
-            <div className="profile-section" onClick={() => navigate('/perfil')}>
-              <img width="28" height="28" src="https://img.icons8.com/material-rounded/28/1b89a8/user-male-circle.png" alt="Usuário" />
-              Prof. Carlos <span style={{ fontSize: '9px', marginLeft: '3px' }}>▼</span>
+            <div
+              className="profile-section"
+              onClick={() => navigate('/perfil')}
+            >
+              👤 Prof. Carlos
             </div>
           </div>
         </header>
 
-        {/* CONTEÚDO DA PÁGINA */}
-        <div className="dashboard-content" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minHeight: 'calc(100vh - 120px)' }}>
-
-          {/* BOTÃO VOLTAR NO CANTO SUPERIOR ESQUERDO */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            marginBottom: '20px',
-            width: '100%'
-          }}>
-            <img
-              width="24"
-              height="24"
-              src="https://img.icons8.com/material-outlined/24/1b89a8/back--v1.png"
-              alt="Voltar"
-              style={{ cursor: 'pointer' }}
-              onClick={() => navigate(-1)}
-            />
-            <h1 className="page-title" style={{ margin: 0 }}>Liberação de Sala</h1>
-          </div>
-
-          {/* CARD DE SUCESSO CENTRALIZADO */}
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            textAlign: 'center',
-            width: '100%',
-            flex: 1
-          }}>
-            <div className="success-container" style={{ maxWidth: '450px', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-
-              {/* ÍCONE DE SUCESSO */}
-              <div className="check-circle" style={{ marginBottom: '16px' }}>
-                <img src="https://img.icons8.com/material-outlined/48/00a8cc/checkmark.png" alt="Sucesso" />
+        <div className="dashboard-content">
+          <div className="sala-uso-container">
+            <div className="sala-uso-header">
+              <div>
+                <span className="sala-uso-subtitulo">ACOMPANHAMENTO DE SALA</span>
+                <h1>Sala em uso</h1>
               </div>
 
-              <h1 className="success-title">Sala liberada</h1>
-
-              <p className="success-message">
-                A reserva foi encerrada e a sala já está disponível para novas reservas.
-              </p>
-
-              <button
-                className="btn-ver-disponibilidades"
-                style={{ width: '100%', marginTop: '20px' }}
-                onClick={() => navigate('/consultar')}
-              >
-                Ver disponibilidades
-              </button>
-
+              <span className="status-em-uso">● Em uso</span>
             </div>
-          </div>
 
+            <div className="sala-info-card">
+              <h2>Sala 1.34</h2>
+
+              <div className="sala-info-grid">
+                <div>
+                  <span>Atividade</span>
+                  <strong>Aula de Desenvolvimento</strong>
+                </div>
+
+                <div>
+                  <span>Responsável</span>
+                  <strong>Prof. Carlos Silva</strong>
+                </div>
+
+                <div>
+                  <span>Localização</span>
+                  <strong>1º andar</strong>
+                </div>
+
+                <div>
+                  <span>Capacidade</span>
+                  <strong>30 pessoas</strong>
+                </div>
+
+                <div>
+                  <span>Horário reservado</span>
+                  <strong>10h às 12h</strong>
+                </div>
+              </div>
+            </div>
+
+            <div className="progresso-card">
+              <div className="progresso-header">
+                <h3>Tempo de utilização</h3>
+
+                <span>
+                  {horas}h {minutos.toString().padStart(2, '0')}min restantes
+                </span>
+              </div>
+
+              <div className="progresso-barra">
+                <div
+                  className="progresso-preenchimento"
+                  style={{ width: `${Math.min(100, Math.max(0, progresso))}%` }}
+                />
+              </div>
+
+              <div className="progresso-horarios">
+                <span>10h — Início</span>
+                <span>12h — Liberação</span>
+              </div>
+            </div>
+
+            <button
+              className="btn-detalhes-reserva"
+              onClick={() => navigate('/historico')}
+            >
+              Ver detalhes da reserva
+            </button>
+          </div>
         </div>
       </main>
     </div>

@@ -12,6 +12,8 @@ export default function DetalheSala() {
 
     const [sala, setSala] = useState(null);
     const [recursos, setRecursos] = useState([]);
+    const [permissoes, setPermissoes] = useState(null);
+    const [configuracoes, setConfiguracoes] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
 
@@ -25,7 +27,7 @@ export default function DetalheSala() {
     const [mensagem, setMensagem] = useState('');
     const [tipoMensagem, setTipoMensagem] = useState('');
 
-    // Carregar dados da sala e seus recursos
+    // Carregar dados da sala, recursos, permissões e configurações
     useEffect(() => {
         async function carregarDadosSala() {
             if (!salaId) {
@@ -44,8 +46,18 @@ export default function DetalheSala() {
                 const dadosRecursos = await apiRequest(
                     `/api/Salas/${salaId}/recursos`
                 );
-
                 setRecursos(dadosRecursos || []);
+
+                const dadosPermissoes = await apiRequest(
+                    `/api/Salas/${salaId}/permissoes`
+                );
+                setPermissoes(dadosPermissoes);
+
+                const dadosConfiguracoes = await apiRequest(
+                    `/api/Salas/${salaId}/configuracoes`
+                );
+                setConfiguracoes(dadosConfiguracoes);
+
             } catch (error) {
                 setErro(error.message || 'Erro ao carregar os dados da sala.');
             } finally {
@@ -66,11 +78,37 @@ export default function DetalheSala() {
         );
 
         const usuarioId = usuario.id ?? usuario.Id;
+        const perfil = usuario.perfil ?? usuario.Perfil;
 
         if (!usuarioId) {
             setMensagem(
                 'Não foi possível identificar o usuário. Faça login novamente.'
             );
+            setTipoMensagem('erro');
+            return;
+        }
+
+        if (
+            !permissoes ||
+            !configuracoes ||
+            !permissoes.permitirReservas ||
+            permissoes.acessoRestrito ||
+            configuracoes.manutencao
+        ) {
+            setMensagem(
+                configuracoes?.manutencao
+                    ? 'Esta sala está em manutenção e não pode receber reservas.'
+                    : 'Esta sala não está disponível para novas solicitações.'
+            );
+            setTipoMensagem('erro');
+            return;
+        }
+
+        if (
+            (perfil === 'Professor' && !permissoes.professor) ||
+            (perfil === 'Gestor' && !permissoes.gestor)
+        ) {
+            setMensagem('Você não possui permissão para solicitar esta sala.');
             setTipoMensagem('erro');
             return;
         }
@@ -165,6 +203,7 @@ export default function DetalheSala() {
 
     const nomeSala = sala.nome ?? sala.Nome;
     const capacidadeSala = sala.capacidade ?? sala.Capacidade;
+    const tipoSala = sala.tipo ?? sala.Tipo ?? 'Não informado';
 
     return (
         <div className="detalhe-sala-page dashboard-container">
@@ -333,8 +372,6 @@ export default function DetalheSala() {
                                     <div className="room-title-info">
                                         <h2>{nomeSala}</h2>
                                         <p>Capacidade: {capacidadeSala} pessoas</p>
-                                        <p>Piso: 1º andar</p>
-                                        <p>Sala de aula</p>
                                     </div>
 
                                 </div>
@@ -369,42 +406,99 @@ export default function DetalheSala() {
                                 <div className="info-section">
                                     <h3>Quem pode usar esta sala</h3>
 
-                                    <p className="light-text">
-                                        Professores, Coordenação e Funcionários
-                                        (conforme permissão)
-                                    </p>
+                                    {permissoes ? (
+                                        <>
+                                            <p className="light-text">
+                                                {permissoes.acessoRestrito
+                                                    ? 'Esta sala possui acesso restrito.'
+                                                    : 'Esta sala não possui acesso restrito.'}
+                                            </p>
+
+                                            <div className="access-times">
+                                                <p>
+                                                    <span className="role">Professores:</span>
+                                                    {' '}
+                                                    {permissoes.professor
+                                                        ? 'Permitido'
+                                                        : 'Não permitido'}
+                                                </p>
+
+                                                <p>
+                                                    <span className="role">Gestores:</span>
+                                                    {' '}
+                                                    {permissoes.gestor
+                                                        ? 'Permitido'
+                                                        : 'Não permitido'}
+                                                </p>
+
+                                                <p>
+                                                    <span className="role">Reservas:</span>
+                                                    {' '}
+                                                    {permissoes.permitirReservas
+                                                        ? 'Permitidas'
+                                                        : 'Desativadas'}
+                                                </p>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <p className="light-text">
+                                            Permissões não disponíveis.
+                                        </p>
+                                    )}
                                 </div>
 
-                                {/* HORÁRIOS */}
+                                {/* CONFIGURAÇÕES */}
                                 <div className="info-section">
-                                    <h3>Horários de acesso</h3>
+                                    <h3>Configurações da sala</h3>
 
-                                    <div className="access-times">
-                                        <p>
-                                            <span className="role">Administrativo:</span>
-                                            {' '}Acesso total
-                                        </p>
+                                    {configuracoes ? (
+                                        <div className="access-times">
+                                            <p>
+                                                <span className="role">Antecedência mínima:</span>
+                                                {' '}{configuracoes.antecedenciaMinima} dia(s)
+                                            </p>
 
-                                        <p>
-                                            <span className="role">Coordenação:</span>
-                                            {' '}Reserva e aprovação
-                                        </p>
+                                            <p>
+                                                <span className="role">Duração máxima:</span>
+                                                {' '}{configuracoes.duracaoMaxima} hora(s)
+                                            </p>
 
-                                        <p>
-                                            <span className="role">Professores:</span>
-                                            {' '}Necessitam de aprovação
-                                        </p>
+                                            <p>
+                                                <span className="role">Reservas recorrentes:</span>
+                                                {' '}
+                                                {configuracoes.reservasRecorrentes
+                                                    ? 'Permitidas'
+                                                    : 'Não permitidas'}
+                                            </p>
 
-                                        <p>
-                                            <span className="role">Funcionários:</span>
-                                            {' '}Conforme permissão
-                                        </p>
+                                            <p>
+                                                <span className="role">Cancelamento:</span>
+                                                {' '}
+                                                {configuracoes.permitirCancelamento
+                                                    ? `Permitido até ${configuracoes.prazoCancelamento} dia(s) antes`
+                                                    : 'Não permitido'}
+                                            </p>
 
-                                        <p>
-                                            <span className="role">Alunos:</span>
-                                            {' '}Apenas consulta (se permitido)
+                                            <p>
+                                                <span className="role">Manutenção:</span>
+                                                {' '}
+                                                {configuracoes.manutencao
+                                                    ? 'Ativada'
+                                                    : 'Desativada'}
+                                            </p>
+
+                                            {configuracoes.manutencao && (
+                                                <p>
+                                                    <span className="role">Motivo:</span>
+                                                    {' '}{configuracoes.motivoManutencao || 'Não informado'}
+                                                </p>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <p className="light-text">
+                                            Configurações não disponíveis.
                                         </p>
-                                    </div>
+                                    )}
                                 </div>
 
                             </div>
@@ -551,7 +645,12 @@ export default function DetalheSala() {
                                     className="btn-enviar"
                                     type="button"
                                     onClick={handleEnviarSolicitacao}
-                                    disabled={enviando}
+                                    disabled={
+                                        enviando ||
+                                        !permissoes?.permitirReservas ||
+                                        permissoes?.acessoRestrito ||
+                                        configuracoes?.manutencao
+                                    }
                                 >
                                     {enviando
                                         ? 'Enviando...'
@@ -598,7 +697,7 @@ export default function DetalheSala() {
 
                                             <p>
                                                 Tipo de sala<br />
-                                                <strong>Sala de aula</strong>
+                                                <strong>{tipoSala}</strong>
                                             </p>
                                         </div>
 

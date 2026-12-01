@@ -1,27 +1,20 @@
-/* src/pages/salaLiberada/salaLiberadaStyle.css */
 
 .sala-liberada-page.dashboard-container {
   display: flex;
-  height: 100vh;
+  min-height: 100vh;
   width: 100%;
-  background-color: #f4fbfd;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  overflow: hidden;
+  background: #f4fbfd;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   box-sizing: border-box;
-  position: absolute;
-  top: 0;
-  left: 0;
 }
 
 /* Sidebar */
 .sala-liberada-page .sidebar {
   width: 240px;
-  background-color: #f4fbfd;
+  min-width: 240px;
+  background: #f4fbfd;
   border-right: 1px solid #e1f0f5;
-  display: flex;
-  flex-direction: column;
   padding-top: 20px;
-  flex-shrink: 0;
 }
 
 .sala-liberada-page .sidebar-menu {
@@ -32,155 +25,275 @@
 }
 
 .sala-liberada-page .menu-item {
-  display: flex;
-  align-items: center;
   padding: 12px 18px;
   border-radius: 10px;
   color: #688596;
-  font-weight: 500;
   font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .sala-liberada-page .menu-item.active {
-  background-color: #d8f1f7;
+  background: #d8f1f7;
   color: #1b89a8;
   font-weight: 600;
 }
 
-.sala-liberada-page .menu-icon {
-  margin-right: 14px;
-}
-
-/* Main Content & Topbar */
+/* Conteúdo principal */
 .sala-liberada-page .main-content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  background-color: #f4fbfd;
 }
 
+/* Barra superior */
 .sala-liberada-page .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 36px;
-  background-color: #f4fbfd;
-  border-bottom: 1px solid #e1f0f5;
   gap: 20px;
+  padding: 16px 36px;
+  border-bottom: 1px solid #e1f0f5;
 }
 
 .sala-liberada-page .search-container {
   display: flex;
   align-items: center;
-  background-color: #edf8fa;
-  border: 1px solid #d4ebf2;
-  border-radius: 8px;
-  padding: 8px 16px;
+  gap: 10px;
   flex: 1;
   max-width: 1000px;
+  padding: 10px 16px;
+  background: #edf8fa;
+  border: 1px solid #d4ebf2;
+  border-radius: 8px;
 }
 
 .sala-liberada-page .search-input {
+  width: 100%;
   border: none !important;
   outline: none !important;
-  box-shadow: none !important;
   background: transparent;
-  width: 100%;
-  margin-left: 10px !important;
-  padding: 0 !important;
   color: #688596;
   font-size: 14px;
-}
-
-.sala-liberada-page .search-input::placeholder {
-  color: #93b0c0;
+  box-shadow: none !important;
 }
 
 .sala-liberada-page .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   color: #0d465c;
+}
+
+.sala-liberada-page .notification-icon,
+.sala-liberada-page .profile-section {
+  cursor: pointer;
 }
 
 .sala-liberada-page .profile-section {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  color: #0d465c;
   font-size: 14px;
-  cursor: pointer;
+  font-weight: 700;
 }
 
-/* Conteúdo Centralizado */
+/* Área da tela */
 .sala-liberada-page .dashboard-content {
   flex: 1;
+  padding: 40px;
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 40px 36px;
+  align-items: flex-start;
   box-sizing: border-box;
 }
 
-.sala-liberada-page .success-container {
+.sala-liberada-page .sala-uso-container {
+  width: 100%;
+  max-width: 850px;
+}
+
+/* Cabeçalho */
+.sala-liberada-page .sala-uso-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.sala-liberada-page .sala-uso-subtitulo {
+  color: #1b89a8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.sala-liberada-page .sala-uso-header h1 {
+  color: #0d465c;
+  font-size: 28px;
+  margin: 8px 0 0;
+}
+
+.sala-liberada-page .status-em-uso {
+  background: #fff2df;
+  color: #bd741b;
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Cartão de informações */
+.sala-liberada-page .sala-info-card,
+.sala-liberada-page .progresso-card {
+  background: #ffffff;
+  border: 1px solid #e1f0f5;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 3px 12px rgba(13, 70, 92, 0.04);
+}
+
+.sala-liberada-page .sala-info-card h2 {
+  color: #0d465c;
+  font-size: 23px;
+  margin: 0 0 25px;
+}
+
+.sala-liberada-page .sala-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px 35px;
+}
+
+.sala-liberada-page .sala-info-grid div {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 650px;
-  width: 100%;
+  gap: 7px;
 }
 
-/* Círculo do Ícone do Checkmark */
-.sala-liberada-page .check-circle {
-  width: 120px;
-  height: 120px;
-  background-color: #dcf5fa;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 28px;
-}
-
-.sala-liberada-page .check-circle img {
-  width: 48px;
-  height: 48px;
-}
-
-.sala-liberada-page .success-title {
-  color: #0d465c;
-  font-size: 26px;
-  font-weight: 700;
-  margin: 0 0 16px 0;
-}
-
-.sala-liberada-page .success-message {
+.sala-liberada-page .sala-info-grid span {
   color: #7997a8;
-  font-size: 15px;
-  line-height: 1.5;
-  margin: 0 0 36px 0;
-  max-width: 440px;
+  font-size: 13px;
 }
 
-/* Botão Azul / Ciano */
-.sala-liberada-page .btn-ver-disponibilidades {
+.sala-liberada-page .sala-info-grid strong {
+  color: #0d465c;
+  font-size: 15px;
+}
+
+/* Progresso */
+.sala-liberada-page .progresso-card {
+  margin-top: 20px;
+}
+
+.sala-liberada-page .progresso-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.sala-liberada-page .progresso-header h3 {
+  color: #0d465c;
+  font-size: 16px;
+  margin: 0;
+}
+
+.sala-liberada-page .progresso-header span {
+  color: #1b89a8;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sala-liberada-page .progresso-barra {
+  height: 12px;
   width: 100%;
-  background-color: #00a8cc;
+  background: #e4f1f5;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.sala-liberada-page .progresso-preenchimento {
+  height: 100%;
+  background: #00a8cc;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.sala-liberada-page .progresso-horarios {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: #7997a8;
+  font-size: 12px;
+}
+
+/* Botão */
+.sala-liberada-page .btn-detalhes-reserva {
+  width: 100%;
+  margin-top: 22px;
+  padding: 15px;
+  background: #00a8cc;
   color: #ffffff;
   border: none;
   border-radius: 8px;
-  padding: 14px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background 0.2s ease;
 }
 
-.sala-liberada-page .btn-ver-disponibilidades:hover {
-  background-color: #008fae;
+.sala-liberada-page .btn-detalhes-reserva:hover {
+  background: #008fae;
+}
+
+/* Responsividade */
+@media (max-width: 800px) {
+  .sala-liberada-page .sidebar {
+    width: 180px;
+    min-width: 180px;
+  }
+
+  .sala-liberada-page .topbar {
+    padding: 16px;
+  }
+
+  .sala-liberada-page .dashboard-content {
+    padding: 25px 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sala-liberada-page.dashboard-container {
+    flex-direction: column;
+  }
+
+  .sala-liberada-page .sidebar {
+    width: 100%;
+    min-width: 0;
+    border-right: none;
+    border-bottom: 1px solid #e1f0f5;
+  }
+
+  .sala-liberada-page .sidebar-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sala-liberada-page .topbar {
+    flex-wrap: wrap;
+  }
+
+  .sala-liberada-page .sala-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sala-liberada-page .sala-uso-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .sala-liberada-page .progresso-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

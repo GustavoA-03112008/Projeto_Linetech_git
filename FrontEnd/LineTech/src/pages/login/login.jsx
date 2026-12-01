@@ -205,15 +205,7 @@ export default function Login() {
         {/* Links inferiores */}
         <div className="links-container">
 
-          <span className="forgot-password">
-            Esqueceu sua senha?
-            <a
-              href="/esqueceu-senha"
-              className="request-access"
-            >
-              {' '}Clique aqui
-            </a>
-          </span>
+          
 
           <span className="no-account">
             Não tem uma conta?{' '}

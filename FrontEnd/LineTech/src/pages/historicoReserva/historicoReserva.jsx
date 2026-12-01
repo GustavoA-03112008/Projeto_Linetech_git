@@ -12,8 +12,19 @@ export default function HistoricoReserva() {
   const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
   const nomeUsuario = usuario.nome || usuario.Nome || 'Usuário';
 
+  // Identificar o perfil do usuário
+  const ehGestor =
+    (usuario.perfil || usuario.Perfil || '').toLowerCase() === 'gestor';
+
+  // Definir as abas disponíveis conforme o perfil
+  const abasDisponiveis = ehGestor
+    ? ['Todas', 'Minhas', 'Salas']
+    : ['Minhas', 'Salas'];
+
+  const filtroInicial = location.state?.filtro || 'Minhas';
+
   const [filtro, setFiltro] = useState(
-    location.state?.filtro || 'Todas'
+    abasDisponiveis.includes(filtroInicial) ? filtroInicial : 'Minhas'
   );
 
   const [reservas, setReservas] = useState([]);
@@ -23,18 +34,25 @@ export default function HistoricoReserva() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
 
-  // CARREGAR RESERVAS, MINHAS RESERVAS E SALAS DA API
+  // CARREGAR RESERVAS E SALAS DA API
   useEffect(() => {
     async function carregarDados() {
       try {
         setCarregando(true);
         setErro('');
 
-        const [reservasData, minhasData, salasData] = await Promise.all([
-          apiRequest('/api/Reservas'),
+        // Buscar reservas próprias e salas
+        const [minhasData, salasData] = await Promise.all([
           apiRequest('/api/Reservas/minhas'),
           apiRequest('/api/Salas'),
         ]);
+
+        // Buscar todas as reservas somente se for Gestor
+        let reservasData = [];
+
+        if (ehGestor) {
+          reservasData = await apiRequest('/api/Reservas');
+        }
 
         setReservas(Array.isArray(reservasData) ? reservasData : []);
         setMinhasReservas(Array.isArray(minhasData) ? minhasData : []);
@@ -80,7 +98,9 @@ export default function HistoricoReserva() {
   // CONTAR RESERVAS DE CADA SALA
   const salasComQuantidade = salas.map((sala) => ({
     ...sala,
-    quantidadeReservas: reservas.filter(
+    quantidadeReservas: (
+      ehGestor ? reservas : minhasReservas
+    ).filter(
       (reserva) => reserva.salaId === sala.id
     ).length,
   }));
@@ -143,16 +163,19 @@ export default function HistoricoReserva() {
             Salas
           </div>
 
-          <div className="menu-item" onClick={() => navigate('/solicitacoes')}>
-            <img
-              className="menu-icon"
-              width="22"
-              height="22"
-              src="https://img.icons8.com/material-outlined/24/688596/document--v1.png"
-              alt="Solicitações"
-            />
-            Solicitações
-          </div>
+          {/* SOLICITAÇÕES SOMENTE PARA GESTOR */}
+          {ehGestor && (
+            <div className="menu-item" onClick={() => navigate('/solicitacoes')}>
+              <img
+                className="menu-icon"
+                width="22"
+                height="22"
+                src="https://img.icons8.com/material-outlined/24/688596/document--v1.png"
+                alt="Solicitações"
+              />
+              Solicitações
+            </div>
+          )}
 
           <div className="menu-item" onClick={() => navigate('/perfil')}>
             <img
@@ -261,7 +284,7 @@ export default function HistoricoReserva() {
 
           {/* ABAS DE FILTRO */}
           <div className="tabs-container">
-            {['Todas', 'Minhas', 'Salas'].map((aba) => (
+            {abasDisponiveis.map((aba) => (
               <button
                 key={aba}
                 type="button"

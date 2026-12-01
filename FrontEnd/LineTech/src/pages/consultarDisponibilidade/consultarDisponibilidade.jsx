@@ -16,6 +16,23 @@ function obterDataAtual() {
 export default function ConsultarDisponibilidade() {
   const navigate = useNavigate();
 
+  // Verifica se o usuário é Gestor
+  const usuario = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('usuario') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+
+  const perfil = (
+    usuario?.perfil ||
+    usuario?.Perfil ||
+    ''
+  ).toLowerCase();
+
+  const ehGestor = perfil === 'gestor';
+
   // Estados das salas
   const [salas, setSalas] = useState([]);
   const [salasDisponiveis, setSalasDisponiveis] = useState([]);
@@ -29,6 +46,7 @@ export default function ConsultarDisponibilidade() {
   const [data, setData] = useState(obterDataAtual());
   const [horaInicio, setHoraInicio] = useState('08:00');
   const [horaFim, setHoraFim] = useState('12:00');
+  const [filtroSituacao, setFiltroSituacao] = useState('todas');
 
   // Carrega as salas cadastradas na API
   useEffect(() => {
@@ -114,10 +132,25 @@ export default function ConsultarDisponibilidade() {
     }
   }
 
-  // Define quais salas serão exibidas
-  const salasExibidas = buscouDisponibilidade
+  // Define a lista base de salas
+  const listaBase = buscouDisponibilidade
     ? salasDisponiveis
-    : salas.filter(sala => sala.disponivel ?? sala.Disponivel);
+    : salas;
+
+  // Aplica o filtro de situação
+  const salasExibidas = listaBase.filter(sala => {
+    const disponivel = sala.disponivel ?? sala.Disponivel;
+
+    if (filtroSituacao === 'disponiveis') {
+      return disponivel === true;
+    }
+
+    if (filtroSituacao === 'nao-disponiveis') {
+      return disponivel === false;
+    }
+
+    return true;
+  });
 
   return (
     <div className="consultar-disponibilidade-page dashboard-container">
@@ -162,16 +195,21 @@ export default function ConsultarDisponibilidade() {
             Salas
           </div>
 
-          <div className="menu-item" onClick={() => navigate('/solicitacoes')}>
-            <img
-              className="menu-icon"
-              width="22"
-              height="22"
-              src="https://img.icons8.com/material-outlined/24/688596/document--v1.png"
-              alt="Solicitações"
-            />
-            Solicitações
-          </div>
+          {ehGestor && (
+            <div
+              className="menu-item"
+              onClick={() => navigate('/solicitacoes')}
+            >
+              <img
+                className="menu-icon"
+                width="22"
+                height="22"
+                src="https://img.icons8.com/material-outlined/24/688596/document--v1.png"
+                alt="Solicitações"
+              />
+              Solicitações
+            </div>
+          )}
 
           <div className="menu-item" onClick={() => navigate('/perfil')}>
             <img
@@ -299,14 +337,6 @@ export default function ConsultarDisponibilidade() {
                   value={data}
                   onChange={e => setData(e.target.value)}
                 />
-
-                <img
-                  className="input-icon"
-                  width="20"
-                  height="20"
-                  src="https://img.icons8.com/material-outlined/24/26a5ca/calendar--v1.png"
-                  alt="Calendário"
-                />
               </div>
             </div>
 
@@ -340,17 +370,20 @@ export default function ConsultarDisponibilidade() {
 
             </div>
 
+            {/* FILTRO DE SITUAÇÃO */}
             <div className="form-group">
-              <label className="form-label">Tipo de sala</label>
+              <label className="form-label">Situação da sala</label>
 
               <div className="form-input-wrapper">
-                <select className="form-input" disabled>
-                  <option>Todos os tipos</option>
+                <select
+                  className="form-input"
+                  value={filtroSituacao}
+                  onChange={e => setFiltroSituacao(e.target.value)}
+                >
+                  <option value="todas">Todas as salas</option>
+                  <option value="disponiveis">Disponíveis</option>
+                  <option value="nao-disponiveis">Não disponíveis</option>
                 </select>
-
-                <span style={{ color: '#26a5ca', fontSize: '12px' }}>
-                  ▼
-                </span>
               </div>
             </div>
 
@@ -374,7 +407,11 @@ export default function ConsultarDisponibilidade() {
 
           {/* RESULTADOS */}
           <h2 className="section-subtitle">
-            Salas disponíveis
+            {filtroSituacao === 'todas'
+              ? 'Todas as salas'
+              : filtroSituacao === 'disponiveis'
+                ? 'Salas disponíveis'
+                : 'Salas não disponíveis'}
           </h2>
 
           <div className="room-list">
@@ -400,52 +437,60 @@ export default function ConsultarDisponibilidade() {
             {!carregando && !erro && !erroBusca && !buscando &&
               salasExibidas.length === 0 && (
                 <p>
-                  {buscouDisponibilidade
+                  {buscouDisponibilidade && filtroSituacao === 'disponiveis'
                     ? 'Nenhuma sala está disponível para o período selecionado.'
-                    : salas.length === 0
-                      ? 'Nenhuma sala cadastrada.'
-                      : 'Nenhuma sala está marcada como disponível.'}
+                    : 'Nenhuma sala encontrada nesta situação.'}
                 </p>
               )}
 
             {!carregando && !erro && !erroBusca && !buscando &&
-              salasExibidas.map(sala => (
-                <div
-                  className="room-card"
-                  key={sala.id ?? sala.Id}
-                  onClick={() => navigate('/detalhes-sala', {
-                    state: { salaId: sala.id ?? sala.Id }
-                  })}
-                  style={{ cursor: 'pointer' }}
-                >
+              salasExibidas.map(sala => {
+                const disponivel = sala.disponivel ?? sala.Disponivel;
 
-                  <div className="room-icon-bg">
-                    <img
-                      width="24"
-                      height="24"
-                      src="https://img.icons8.com/material-outlined/24/26a5ca/calendar--v1.png"
-                      alt="Calendário"
-                    />
-                  </div>
+                return (
+                  <div
+                    className="room-card"
+                    key={sala.id ?? sala.Id}
+                    onClick={() => navigate('/detalhes-sala', {
+                      state: { salaId: sala.id ?? sala.Id }
+                    })}
+                    style={{ cursor: 'pointer' }}
+                  >
 
-                  <div className="room-details">
-
-                    <div className="room-name-title">
-                      {sala.nome ?? sala.Nome}
+                    <div className="room-icon-bg">
+                      <img
+                        width="24"
+                        height="24"
+                        src="https://img.icons8.com/material-outlined/24/26a5ca/calendar--v1.png"
+                        alt="Calendário"
+                      />
                     </div>
 
-                    <div className="room-info-text">
-                      Capacidade: {sala.capacidade ?? sala.Capacidade} pessoas
+                    <div className="room-details">
+
+                      <div className="room-name-title">
+                        {sala.nome ?? sala.Nome}
+                      </div>
+
+                      <div className="room-info-text">
+                        Capacidade: {sala.capacidade ?? sala.Capacidade} pessoas
+                      </div>
+
+                    </div>
+
+                    <div
+                      className="badge-disponivel"
+                      style={!disponivel ? {
+                        backgroundColor: '#fdeaea',
+                        color: '#c62828'
+                      } : {}}
+                    >
+                      {disponivel ? 'Disponível' : 'Indisponível'}
                     </div>
 
                   </div>
-
-                  <div className="badge-disponivel">
-                    Disponível
-                  </div>
-
-                </div>
-              ))}
+                );
+              })}
 
           </div>
 

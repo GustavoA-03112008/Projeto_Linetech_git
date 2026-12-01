@@ -29,7 +29,9 @@ export default function Inicio() {
   }
 
   const usuario = recuperarUsuario();
-  const ehGestor = usuario?.perfil === 'Gestor';
+
+  const ehGestor =
+    (usuario?.perfil || usuario?.Perfil || '').toLowerCase() === 'gestor';
 
   // Identifica o nome do usuário
   const nomeUsuario =
@@ -171,19 +173,22 @@ export default function Inicio() {
             Salas
           </div>
 
-          <div
-            className="menu-item"
-            onClick={() => navigate('/solicitacoes')}
-          >
-            <img
-              className="menu-icon"
-              width="22"
-              height="22"
-              src="https://img.icons8.com/material-outlined/24/688596/document--v1.png"
-              alt="Solicitações"
-            />
-            Solicitações
-          </div>
+          {/* Solicitações aparece somente para Gestor */}
+          {ehGestor && (
+            <div
+              className="menu-item"
+              onClick={() => navigate('/solicitacoes')}
+            >
+              <img
+                className="menu-icon"
+                width="22"
+                height="22"
+                src="https://img.icons8.com/material-outlined/24/688596/document--v1.png"
+                alt="Solicitações"
+              />
+              Solicitações
+            </div>
+          )}
 
           <div
             className="menu-item"
@@ -319,7 +324,7 @@ export default function Inicio() {
           {/* GRELHA DE AÇÕES */}
           <div className="action-grid">
 
-            {/* Aparece somente para Gestor */}
+            {/* Gestão de Sala aparece somente para Gestor */}
             {ehGestor && (
               <div
                 className="action-card"
@@ -361,18 +366,21 @@ export default function Inicio() {
               <h3>Histórico de Reservas</h3>
             </div>
 
-            <div
-              className="action-card"
-              onClick={() => navigate('/solicitacoes')}
-            >
-              <img
-                width="36"
-                height="36"
-                src="https://img.icons8.com/material-outlined/48/1b89a8/user-group-man-man.png"
-                alt="Solicitar acesso"
-              />
-              <h3>Solicitar acesso</h3>
-            </div>
+            {/* Solicitar acesso aparece somente para Gestor */}
+            {ehGestor && (
+              <div
+                className="action-card"
+                onClick={() => navigate('/solicitacoes')}
+              >
+                <img
+                  width="36"
+                  height="36"
+                  src="https://img.icons8.com/material-outlined/48/1b89a8/user-group-man-man.png"
+                  alt="Solicitar acesso"
+                />
+                <h3>Solicitações de acesso</h3>
+              </div>
+            )}
 
           </div>
 
@@ -413,7 +421,11 @@ export default function Inicio() {
                 <div
                   className="reserva-item"
                   key={reserva.id ?? reserva.Id}
-                  onClick={() => navigate('/visualizar')}
+                  onClick={() =>
+                    navigate('/visualizar', {
+                      state: { reserva }
+                    })
+                  }
                   style={{ cursor: 'pointer' }}
                 >
 

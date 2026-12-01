@@ -374,7 +374,6 @@ namespace Linetech.Controllers
 
 			reserva.Status = "Recusada";
 
-			// Criar notificação de recusa
 			var notificacao = new Notificacao
 			{
 				UsuarioId = reserva.UsuarioId,
@@ -460,6 +459,15 @@ namespace Linetech.Controllers
 			if (reserva.Status != "Recusada" && reserva.Status != "Cancelada")
 				return BadRequest("Somente solicitações recusadas ou canceladas podem ser excluídas.");
 
+			// Buscar notificações vinculadas à reserva
+			var notificacoes = await _context.Notificacoes
+				.Where(n => n.ReservaId == id)
+				.ToListAsync();
+
+			// Excluir primeiro as notificações
+			_context.Notificacoes.RemoveRange(notificacoes);
+
+			// Depois excluir a reserva
 			_context.Reservas.Remove(reserva);
 
 			await _context.SaveChangesAsync();

@@ -27,6 +27,20 @@ namespace Linetech.Controllers
 				.AsNoTracking()
 				.ToListAsync();
 
+			var salasEmManutencao = await _context.ConfiguracoesSalas
+				.AsNoTracking()
+				.Where(c => c.Manutencao)
+				.Select(c => c.SalaId)
+				.ToListAsync();
+
+			foreach (var sala in salas)
+			{
+				if (salasEmManutencao.Contains(sala.Id))
+				{
+					sala.Disponivel = false;
+				}
+			}
+
 			return Ok(salas);
 		}
 
@@ -41,6 +55,15 @@ namespace Linetech.Controllers
 
 			if (sala == null)
 				return NotFound("Sala não encontrada.");
+
+			var emManutencao = await _context.ConfiguracoesSalas
+				.AsNoTracking()
+				.AnyAsync(c => c.SalaId == id && c.Manutencao);
+
+			if (emManutencao)
+			{
+				sala.Disponivel = false;
+			}
 
 			return Ok(sala);
 		}
@@ -292,6 +315,20 @@ namespace Linetech.Controllers
 					salaId = id,
 					disponivel = false,
 					mensagem = "A sala está marcada como indisponível."
+				});
+			}
+
+			var emManutencao = await _context.ConfiguracoesSalas
+				.AsNoTracking()
+				.AnyAsync(c => c.SalaId == id && c.Manutencao);
+
+			if (emManutencao)
+			{
+				return Ok(new
+				{
+					salaId = id,
+					disponivel = false,
+					mensagem = "A sala está em manutenção e não pode ser reservada."
 				});
 			}
 

@@ -254,3 +254,20 @@
     padding: 24px 20px;
   }
 }
+
+
+
+
+
+
+/* Remove os botões automáticos de mostrar senha do navegador */
+.cadastro-input-box input[type="password"]::-ms-reveal,
+.cadastro-input-box input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Remove controles extras de preenchimento automático */
+.cadastro-input-box input::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+}

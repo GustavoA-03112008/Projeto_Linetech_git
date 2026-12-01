@@ -86,3 +86,18 @@
 .configuracoes-page .btn-salvar-alteracoes:hover {
   background-color: #073a4d;
 }
+
+
+
+
+
+/* Oculta os controles automáticos de senha do navegador */
+.input-password-wrapper input[type="password"]::-ms-reveal,
+.input-password-wrapper input[type="password"]::-ms-clear {
+  display: none;
+}
+
+.input-password-wrapper input::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+}
