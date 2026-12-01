@@ -550,3 +550,279 @@ GO
 SELECT *
 FROM dbo.Notificacoes;
 GO
+
+
+
+
+
+SELECT *
+FROM dbo.Notificacoes
+ORDER BY DataCriacao DESC;
+
+
+SELECT COUNT(*) AS TotalNotificacoes
+FROM dbo.Notificacoes;
+
+
+SELECT *
+FROM dbo.Notificacoes
+WHERE ReservaId = 10;
+
+
+SELECT Id, Nome, Email, Perfil, Ativo
+FROM Usuarios
+ORDER BY Id DESC;
+
+USE LinetechDB;
+GO
+
+SELECT * FROM dbo.Reservas;
+SELECT * FROM dbo.Notificacoes;
+SELECT * FROM dbo.Salas;
+
+
+
+
+
+
+USE LinetechDB;
+GO
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- Apagar todas as notificações
+    DELETE FROM dbo.Notificacoes;
+
+    -- Apagar todas as reservas
+    DELETE FROM dbo.Reservas;
+
+    -- Apagar todas as salas
+    DELETE FROM dbo.Salas;
+
+    -- Reiniciar os contadores de ID
+    DBCC CHECKIDENT ('dbo.Notificacoes', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Reservas', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Salas', RESEED, 0);
+
+    COMMIT TRANSACTION;
+
+    PRINT 'Limpeza realizada com sucesso!';
+END TRY
+BEGIN CATCH
+    ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+
+
+
+
+
+USE LinetechDB;
+GO
+
+SELECT *
+FROM dbo.SalaRecursos;
+
+SELECT *
+FROM dbo.Recursos;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+USE LinetechDB;
+GO
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- Apagar notificações
+    DELETE FROM dbo.Notificacoes;
+
+    -- Apagar reservas
+    DELETE FROM dbo.Reservas;
+
+    -- Apagar vínculos entre salas e recursos
+    DELETE FROM dbo.SalaRecursos;
+
+    -- Apagar salas
+    DELETE FROM dbo.Salas;
+
+    -- Reiniciar os IDs
+    DBCC CHECKIDENT ('dbo.Notificacoes', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Reservas', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Salas', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.SalaRecursos', RESEED, 0);
+
+    COMMIT TRANSACTION;
+
+    PRINT 'Limpeza realizada com sucesso!';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    THROW;
+END CATCH;
+GO
+
+
+
+
+
+USE LinetechDB;
+GO
+
+SELECT *
+FROM dbo.ConfiguracoesSala;
+
+
+
+
+
+USE LinetechDB;
+GO
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    DELETE FROM dbo.Notificacoes;
+    DELETE FROM dbo.Reservas;
+    DELETE FROM dbo.SalaRecursos;
+    DELETE FROM dbo.ConfiguracoesSala;
+    DELETE FROM dbo.Salas;
+
+    DBCC CHECKIDENT ('dbo.Notificacoes', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Reservas', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.SalaRecursos', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.ConfiguracoesSala', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Salas', RESEED, 0);
+
+    COMMIT TRANSACTION;
+
+    PRINT 'Limpeza realizada com sucesso!';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    THROW;
+END CATCH;
+GO
+
+
+
+
+
+USE LinetechDB;
+GO
+
+SELECT *
+FROM dbo.PermissoesSala;
+
+
+
+
+
+
+
+
+
+
+
+
+USE LinetechDB;
+GO
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- 1. Apagar notificações e reservas
+    DELETE FROM dbo.Notificacoes;
+    DELETE FROM dbo.Reservas;
+
+    -- 2. Apagar vínculos e configurações das salas
+    DELETE FROM dbo.SalaRecursos;
+    DELETE FROM dbo.ConfiguracoesSala;
+    DELETE FROM dbo.PermissoesSala;
+
+    -- 3. Apagar as salas
+    DELETE FROM dbo.Salas;
+
+    -- 4. Reiniciar os contadores
+    DBCC CHECKIDENT ('dbo.Notificacoes', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Reservas', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.SalaRecursos', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.ConfiguracoesSala', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.PermissoesSala', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Salas', RESEED, 0);
+
+    COMMIT TRANSACTION;
+
+    PRINT 'Limpeza realizada com sucesso!';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    THROW;
+END CATCH;
+GO
+
+
+
+
+
+
+
+
+
+
+USE LinetechDB;
+GO
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- 1. Apagar notificações e reservas
+    DELETE FROM dbo.Notificacoes;
+    DELETE FROM dbo.Reservas;
+
+    -- 2. Apagar vínculos e configurações das salas
+    DELETE FROM dbo.SalaRecursos;
+    DELETE FROM dbo.ConfiguracoesSala;
+    DELETE FROM dbo.PermissoesSala;
+
+    -- 3. Apagar as salas
+    DELETE FROM dbo.Salas;
+
+    -- 4. Reiniciar os IDs das tabelas principais
+    DBCC CHECKIDENT ('dbo.Notificacoes', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Reservas', RESEED, 0);
+    DBCC CHECKIDENT ('dbo.Salas', RESEED, 0);
+
+    COMMIT TRANSACTION;
+
+    PRINT 'Limpeza realizada com sucesso!';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    THROW;
+END CATCH;
+GO

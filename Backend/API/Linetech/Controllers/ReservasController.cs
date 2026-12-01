@@ -195,6 +195,30 @@ namespace Linetech.Controllers
 			_context.Reservas.Add(reserva);
 			await _context.SaveChangesAsync();
 
+			// Buscar todos os gestores ativos
+			var gestores = await _context.Usuarios
+				.Where(u => u.Perfil == "Gestor" && u.Ativo)
+				.ToListAsync();
+
+			// Criar uma notificação para cada gestor
+			var notificacoes = gestores.Select(gestor => new Notificacao
+			{
+				UsuarioId = gestor.Id,
+				Titulo = "Nova solicitação de reserva",
+				Mensagem = $"{usuario.Nome} solicitou uma reserva para a sala {sala.Nome}.",
+				Tipo = "NovaSolicitacao",
+				ReservaId = reserva.Id,
+				SalaId = reserva.SalaId,
+				Lida = false,
+				DataCriacao = DateTime.Now
+			}).ToList();
+
+			if (notificacoes.Any())
+			{
+				_context.Notificacoes.AddRange(notificacoes);
+				await _context.SaveChangesAsync();
+			}
+
 			return CreatedAtAction(nameof(BuscarReserva), new { id = reserva.Id }, reserva);
 		}
 

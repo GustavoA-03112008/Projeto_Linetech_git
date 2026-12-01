@@ -1,54 +1,86 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiRequest } from '../../services/api';
 import '../inicio/inicioStyle.css';
 import './notificacoesStyle.css';
 
-const NOTIFICACOES_INICIAIS = [
-  {
-    id: 1,
-    titulo: 'Reserva aprovada',
-    mensagem: 'Sua reserva para o Laboratório de Informática (Sala 1.34) foi aprovada.',
-    tempo: 'Há 10 min',
-    lida: false,
-    rota: '/historico'
-  },
-  {
-    id: 2,
-    titulo: 'Nova solicitação de sala',
-    mensagem: 'Prof. Ana solicitou acesso à Sala 1.34 para amanhã no período da manhã.',
-    tempo: 'Há 1 hora',
-    lida: false,
-    rota: '/solicitacoes'
-  },
-  {
-    id: 3,
-    titulo: 'Manutenção concluída',
-    mensagem: 'O projetor da Sala 2.10 já está disponível para uso novamente.',
-    tempo: 'Ontem às 16:40',
-    lida: true,
-    rota: '/consultar'
-  },
-  {
-    id: 4,
-    titulo: 'Lembrete de aula',
-    mensagem: 'Você possui uma reserva confirmada hoje às 19:00 na Sala 1.12.',
-    tempo: 'Há 2 dias',
-    lida: true,
-    rota: '/historico'
+// Formata o tempo da notificação
+function formatarTempo(data) {
+  if (!data) return '';
+
+  const dataNotificacao = new Date(data);
+  const agora = new Date();
+
+  const diferenca = Math.floor(
+    (agora - dataNotificacao) / 1000
+  );
+
+  if (diferenca < 60) return 'Agora mesmo';
+
+  if (diferenca < 3600) {
+    const minutos = Math.floor(diferenca / 60);
+    return `Há ${minutos} min`;
   }
-];
+
+  if (diferenca < 86400) {
+    const horas = Math.floor(diferenca / 3600);
+    return `Há ${horas} hora${horas > 1 ? 's' : ''}`;
+  }
+
+  if (diferenca < 172800) return 'Ontem';
+
+  return dataNotificacao.toLocaleDateString('pt-BR');
+}
 
 export default function Notificacoes() {
   const navigate = useNavigate();
 
   const [termoBusca, setTermoBusca] = useState('');
   const [filtro, setFiltro] = useState('todas');
-  const [notificacoes, setNotificacoes] = useState(NOTIFICACOES_INICIAIS);
+  const [notificacoes, setNotificacoes] = useState([]);
+  const [carregando, setCarregando] = useState(true);
 
   // Busca os dados do usuário conectado
-  const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+  const usuario = JSON.parse(
+    localStorage.getItem('usuario') || '{}'
+  );
+
   const nomeUsuario = usuario.nome || usuario.Nome || 'Usuário';
+
+  // Busca as notificações na API
+  const carregarNotificacoes = useCallback(async () => {
+    try {
+      setCarregando(true);
+
+      const dados = await apiRequest('/api/Notificacoes');
+
+      setNotificacoes(
+        dados.map((item) => ({
+          ...item,
+          id: item.id ?? item.Id,
+          titulo: item.titulo ?? item.Titulo,
+          mensagem: item.mensagem ?? item.Mensagem,
+          tipo: item.tipo ?? item.Tipo,
+          reservaId: item.reservaId ?? item.ReservaId,
+          salaId: item.salaId ?? item.SalaId,
+          lida: item.lida ?? item.Lida,
+          tempo: formatarTempo(
+            item.dataCriacao ?? item.DataCriacao
+          )
+        }))
+      );
+
+    } catch (erro) {
+      console.error('Erro ao carregar notificações:', erro);
+      alert('Não foi possível carregar as notificações.');
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    carregarNotificacoes();
+  }, [carregarNotificacoes]);
 
   // Quantidade de notificações não lidas
   const naoLidasCount = notificacoes.filter(
@@ -71,36 +103,96 @@ export default function Notificacoes() {
   });
 
   // Marca uma notificação como lida
-  function marcarComoLida(id) {
-    setNotificacoes((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, lida: true } : item
-      )
-    );
+  async function marcarComoLida(id) {
+    try {
+      await apiRequest(`/api/Notificacoes/${id}/lida`, {
+        method: 'PATCH'
+      });
+
+      setNotificacoes((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, lida: true } : item
+        )
+      );
+
+      return true;
+
+    } catch (erro) {
+      console.error('Erro ao marcar notificação como lida:', erro);
+      alert('Não foi possível marcar a notificação como lida.');
+      return false;
+    }
   }
 
   // Marca todas as notificações como lidas
-  function marcarTodasComoLidas() {
-    setNotificacoes((prev) =>
-      prev.map((item) => ({ ...item, lida: true }))
-    );
+  async function marcarTodasComoLidas() {
+    try {
+      await apiRequest('/api/Notificacoes/marcar-todas-lidas', {
+        method: 'PATCH'
+      });
+
+      setNotificacoes((prev) =>
+        prev.map((item) => ({ ...item, lida: true }))
+      );
+
+    } catch (erro) {
+      console.error('Erro ao marcar todas como lidas:', erro);
+      alert('Não foi possível marcar todas como lidas.');
+    }
   }
 
   // Remove uma notificação
-  function removerNotificacao(e, id) {
+  async function removerNotificacao(e, id) {
     e.stopPropagation();
 
-    setNotificacoes((prev) =>
-      prev.filter((item) => item.id !== id)
-    );
+    try {
+      await apiRequest(`/api/Notificacoes/${id}`, {
+        method: 'DELETE'
+      });
+
+      setNotificacoes((prev) =>
+        prev.filter((item) => item.id !== id)
+      );
+
+    } catch (erro) {
+      console.error('Erro ao remover notificação:', erro);
+      alert('Não foi possível remover a notificação.');
+    }
   }
 
-  // Abre o destino da notificação
-  function handleAbrirNotificacao(item) {
-    marcarComoLida(item.id);
+  // Abre os detalhes da reserva relacionada à notificação
+  async function handleAbrirNotificacao(item) {
+    try {
+      // Marca como lida antes de abrir
+      if (!item.lida) {
+        const marcada = await marcarComoLida(item.id);
 
-    if (item.rota) {
-      navigate(item.rota);
+        if (!marcada) return;
+      }
+
+      // Verifica se a notificação possui uma reserva associada
+      if (item.reservaId) {
+        // Busca os dados completos da reserva
+        const reserva = await apiRequest(
+          `/api/Reservas/${item.reservaId}`
+        );
+
+        // Abre os detalhes da reserva específica
+        navigate('/detalhes', {
+          state: { reserva }
+        });
+
+        return;
+      }
+
+      // Notificações sem reserva associada
+      if (item.tipo === 'Manutencao') {
+        navigate('/consultar');
+      }
+
+    } catch (erro) {
+      console.error('Erro ao abrir detalhes da reserva:', erro);
+      alert('Não foi possível abrir os detalhes desta reserva.');
     }
   }
 
@@ -278,7 +370,9 @@ export default function Notificacoes() {
           {/* LISTA DE NOTIFICAÇÕES */}
           <div className="reservas-list">
 
-            {notificacoesFiltradas.length === 0 ? (
+            {carregando ? (
+              <p>Carregando notificações...</p>
+            ) : notificacoesFiltradas.length === 0 ? (
               <p>
                 {termoBusca.trim() !== ''
                   ? 'Nenhuma notificação encontrada para sua pesquisa.'

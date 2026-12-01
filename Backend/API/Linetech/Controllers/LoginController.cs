@@ -125,8 +125,7 @@ namespace Linetech.Controllers
 				});
 		}
 
-		// CADASTRO DE GESTOR - SOMENTE GESTOR AUTENTICADO
-		[Authorize(Roles = "Gestor")]
+		// CADASTRO PÚBLICO DE GESTOR
 		[HttpPost("cadastro-gestor")]
 		public async Task<IActionResult> CadastrarGestor(
 			[FromBody] CadastrarUsuarioRequest dados)
